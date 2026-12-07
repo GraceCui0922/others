@@ -256,6 +256,26 @@ statusqueryinteger | null
 Optional scheduler enable status filter. Use 0 for disabled or 1 for enabled.
 instance_statusqueryinteger | null
 Optional latest scheduler instance status filter. Use 1 for running, 2 for success, or 3 for failed.
+
+
+修正ST03数据范围过窄的问题。
+
+当前Brief仅允许客户信息和资金流两张表，无法支撑现有研究目标。
+请重新读取完整Data Dictionary，逐候选制定source plan：
+列出需要的表、字段、粒度、时点、用途、关联方式与证据缺口。
+
+重点评估：
+资金流、存款余额、TD/SD合同、TD生命周期、客户组合、客户信息。
+不要强制使用所有表，也不要一次性大JOIN。
+campaign表不进入特征计算。
+
+先说明数据选择理由，再同步修改Brief的数据范围、提取SQL、
+特征实现、Mock和测试。实际权限及缺失元数据不得擅自补成已批准。
+既有规模必须从可靠历史余额来源取得。
+补充一对多关联膨胀、滚动窗口重复计算和未来信息泄漏测试。
+
+不要降低验证标准，不捏造资金血缘。
+修改后运行本地测试和Mock，重新给出Package与Gate A审核材料。
 Request Body:
 None
  
