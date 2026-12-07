@@ -1,0 +1,261 @@
+GET/projects/detail/
+copilot
+https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/
+Get Project Detail
+Get detailed project metadata, including file inventory and active share-link relationships.
+Allowed Key: GET:/projects/detail/
+Configured Tags: copilot
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+project_idqueryintegerrequired
+Target project ID whose metadata and file list should be returned.
+Request Body:
+None
+GET/projects/detail/webapps/detail/log
+copilotwebapp
+https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/webapps/detail/log
+Get Webapp Log
+Read the latest webapp log tail for Copilot-assisted troubleshooting and runtime inspection.
+Allowed Key: GET:/projects/detail/webapps/detail/log
+Configured Tags: copilot, webapp
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+webapp_idqueryintegerrequired
+The ID of the webapp whose recent log output should be returned.
+Request Body:
+None
+POST/projects/detail/webapps/
+copilotwebapp
+https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/webapps/
+Create Webapp
+Create a new webapp inside the target project for Copilot-assisted or manual development.
+Allowed Key: POST:/projects/detail/webapps/
+Configured Tags: copilot, webapp
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+None
+Request Body:
+application/json
+project_idintegerrequired
+The target project ID where the new webapp should be created.
+namestringrequired
+The unique webapp name. Only letters, numbers, and underscores are allowed.
+descriptionstring | null
+Optional human-readable description for the new webapp.
+DELETE/projects/detail/webapps/
+copilotwebapp
+https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/webapps/
+Delete Webapp By Id
+Delete a webapp and its project files.
+Allowed Key: DELETE:/projects/detail/webapps/
+Configured Tags: copilot, webapp
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+webapp_idqueryintegerrequired
+The ID of the webapp to delete.
+Request Body:
+None
+POST/projects/detail/webapps/detail/start
+copilotwebapp
+https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/webapps/detail/start
+Start Webapp
+Start a webapp and return its proxied access URL.
+Allowed Key: POST:/projects/detail/webapps/detail/start
+Configured Tags: copilot, webapp
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+None
+Request Body:
+application/json
+webapp_idintegerrequired
+The ID of the webapp to start.
+venv_idinteger | null
+Optional virtual environment ID to use for startup. When omitted, the default environment is used.
+allowed_usersArray<string>
+Optional allowed-user list to apply while starting the webapp.
+ArrayItems: string
+POST/projects/detail/webapps/detail/stop
+copilotwebapp
+https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/webapps/detail/stop
+Stop Webapp
+Stop a running webapp.
+Allowed Key: POST:/projects/detail/webapps/detail/stop
+Configured Tags: copilot, webapp
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+None
+Request Body:
+application/json
+webapp_idintegerrequired
+No description.
+POST/projects/detail/debug
+copilot
+https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/debug
+Debug Project
+Run a project script in debug mode and stream lifecycle, stdout, stderr, and final exit details as server-sent events.
+Allowed Key: POST:/projects/detail/debug
+Configured Tags: copilot
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+None
+Request Body:
+application/json
+project_idintegerrequired
+Target project ID that owns the script to run.
+script_pathstringrequired
+Project-relative path of the script file to execute.
+venv_idinteger | null
+Optional virtual environment ID to use for execution. When omitted, the default interpreter is used.
+timeoutinteger
+Maximum execution time in seconds. Valid values are from 1 to 3600.
+run_idstring | null
+Optional client-supplied run identifier used to correlate a later stop request.
+POST/projects/detail/debug/stop
+copilot
+https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/debug/stop
+Stop Debug Project
+Stop a running debug session by its run identifier.
+Allowed Key: POST:/projects/detail/debug/stop
+Configured Tags: copilot
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+None
+Request Body:
+application/json
+project_idintegerrequired
+Target project ID that owns the running debug session.
+run_idstringrequired
+Run identifier of the debug session that should be stopped.
+POST/projects/detail/file/delete
+copilot
+https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/file/delete
+Delete Project File
+No description.
+Allowed Key: POST:/projects/detail/file/delete
+Configured Tags: copilot
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+None
+Request Body:
+application/json
+project_idintegerrequired
+No description.
+file_pathstringrequired
+No description.
+POST/copilot/project/push
+copilot
+https://cnlvapedm0001b.pi.standardchartered.com:14000/copilot/project/push
+Push Copilot Files
+Push changed project files for Copilot-assisted development. Uploaded files overwrite the target project-relative paths, and project_config is synchronized into UPEP webapp configuration.
+Allowed Key: POST:/copilot/project/push
+Configured Tags: copilot
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+None
+Request Body:
+multipart/form-data
+project_idintegerrequired
+Target project ID that will receive the uploaded files.
+project_configstringrequired
+JSON object matching upep_project.json. Required on every push.
+filesFiles | null
+Files to upload. Each multipart file name must be the target project-relative path, for example .github/instructions/agent.md.
+Files | null
+FilesItems: File
+raw_path_modeboolean
+When true, uploaded file paths are treated as explicit project-relative file targets and bypass Copilot file-type restrictions.
+POST/copilot/project/pull
+copilot
+https://cnlvapedm0001b.pi.standardchartered.com:14000/copilot/project/pull
+Pull Copilot Project File
+Pull a single project resource for Copilot-assisted development. Supports project files, webapp files, and generated project metadata such as upep_project.json.
+Allowed Key: POST:/copilot/project/pull
+Configured Tags: copilot
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+None
+Request Body:
+application/json
+project_idintegerrequired
+Target project ID to download from.
+file_pathstringrequired
+Project-relative file path to pull. Supports project files, webapp files, and upep_project.json.
+raw_path_modeboolean
+When true, file_path is treated as an explicit project-relative file and bypasses Copilot file-type restrictions.
+POST/copilot/project/diff
+copilot
+https://cnlvapedm0001b.pi.standardchartered.com:14000/copilot/project/diff
+Diff Copilot Project Files
+Compare client-provided Copilot file hashes against the current server-side Copilot sync view. The compared files include project files, webapp files, and upep_project.json, while excluding .github resources and generated support files.
+Allowed Key: POST:/copilot/project/diff
+Configured Tags: copilot
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+None
+Request Body:
+application/json
+project_idintegerrequired
+Target project ID to compare against.
+file_hashesObject (File Hashes)required
+Mapping of project-relative file path to client-side SHA-256 hash.
+GET/copilot/schedulers/tasks
+copilot
+https://cnlvapedm0001b.pi.standardchartered.com:14000/copilot/schedulers/tasks
+List Copilot Scheduler Tasks
+Get scheduler summaries, latest run status, and recent log content for Copilot-assisted task analysis.
+Allowed Key: GET:/copilot/schedulers/tasks
+Configured Tags: copilot
+OpenAPI Tags: http
+Headers:
+api_tokenheaderstringrequired
+API token created from this page.
+Parameters:
+project_idqueryintegerrequired
+Project ID whose scheduler summaries should be returned.
+namequerystring | null
+Optional fuzzy filter applied to scheduler name.
+descriptionquerystring | null
+Optional fuzzy filter applied to scheduler description.
+statusqueryinteger | null
+Optional scheduler enable status filter. Use 0 for disabled or 1 for enabled.
+instance_statusqueryinteger | null
+Optional latest scheduler instance status filter. Use 1 for running, 2 for success, or 3 for failed.
+Request Body:
+None
+ 
