@@ -298,19 +298,23 @@ Request Body:
 
 
 
+请使用当前已绑定项目的 UPEP Coder 原生同步工具。
 
-我已审完 ST03 的 Gate A。请使用现有 venv，在本地工程根目录依次执行：
+先把我刚审过的日层补零修订和单候选 SQL 对齐到 generated/st03/steps.yaml。
+检查旧多候选步骤是否还会执行，并列出本次生效的步骤、SQL 路径和对应的 Gate A 审核说明。
+只调整步骤引用，保留已审的 SQL 逻辑。若需要修改逻辑，先给我看差异。
 
-.\venv\Scripts\python.exe st03.py approve --study-id st03_001 --as-of 2026-11-30 --reviewer YOUR_ID
-.\venv\Scripts\python.exe st03.py files
-.\venv\Scripts\python.exe st03.py check
-.\venv\Scripts\python.exe st03.py push --study-id st03_001 --as-of 2026-11-30
-
-任何一步失败就停下并告诉我原因。上传成功后告诉我同步了哪些文件，先等我确认再启动 pilot。
+使用平台允许的 bundled helper，同步本次审核范围内的步骤清单、SQL 和执行所需源码。
+保留平台原生配置和内置文件。Token、私有连接配置、venv 和运行产物留在原处。
+同步后告诉我目标项目、上传文件及远端生效路径。停在这里，等我确认再跑 pilot。
 
 
-approve 只在本地记录审核，files 给你看同步清单，push 才真正上传。上传范围是执行代码、步骤清单和 SQL、Brief、数据字典、Package 模板，以及 Gate A 记录。venv、.api_token、私有连接配置、日志和生产数据留在原处。
 
-上传完成后，你再对 local copilot 说：「用同一个研究编号和截止日启动服务器 pilot，等 pilot_done.json，先给我看结果。」这时才会执行 SQL，并每分钟检查脱敏日志和运行状态。
-None
+我已核对这次同步的版本。请使用 UPEP Coder 原生远端执行工具，
+在 UPEP 上核对当前源码对应的 Gate A 记录，然后仅执行 ST03 只读 pilot。
+study-id 为 st03_001，as-of 为 2026-11-30。
+
+如果 Gate A 尚未记录，或当前工程没有可直接在 UPEP 执行的 pilot 入口，
+请先指出缺哪一项，并给我看待审的远端入口。st03.py run 是本地提交器。
+运行后告诉我实际远端脚本路径、run_id、脱敏错误或 pilot_done.json 的状态。
  
