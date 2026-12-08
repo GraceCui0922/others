@@ -317,4 +317,21 @@ study-id 为 st03_001，as-of 为 2026-11-30。
 如果 Gate A 尚未记录，或当前工程没有可直接在 UPEP 执行的 pilot 入口，
 请先指出缺哪一项，并给我看待审的远端入口。st03.py run 是本地提交器。
 运行后告诉我实际远端脚本路径、run_id、脱敏错误或 pilot_done.json 的状态。
- 
+
+
+
+请使用当前项目允许的 UPEP Coder 原生工具，在 UPEP 上运行
+ST03 只读 pilot。study-id 是 st03_001，as-of 是 2026-11-30。
+
+1. 启动后告诉我远端脚本路径、step_id 和实际 run_id。
+2. 任务仍在运行时，如果工具支持并行查询，每 60 秒拉取以下两个文件：
+   - sync_out/st03_001/progress/<run_id>.json
+   - sync_out/st03_001/errors/<step_id>.log
+   每次回报拉取时间、run_id、状态、当前 SQL 语句号或错误类别。
+   报错文件不存在时，报告“未看到该步骤的失败日志”，继续看进度。
+3. pilot_check 成功后，确认本次 complete_pilot 步骤也已成功，
+   再拉取 sync_out/st03_001/pilot_done.json。
+   回报本次是否取得 COMPLETED，以及 study_id、phase 和 code_hash。
+4. 只读取这些回执和脱敏日志。若远端执行工具会阻塞到任务结束，
+   请明确告诉我“本次只能结束后查询”，然后在结束后拉取完成回执。
+   若没有可运行的远端 pilot 入口，请先报缺项。
