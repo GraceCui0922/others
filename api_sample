@@ -295,5 +295,22 @@ campaign表不进入特征计算。
 如果缺字段或口径不清，直接列出缺口和当前能完成的部分。
 交付后停在 Gate A 前，等待我审核。
 Request Body:
+
+
+
+
+我已审完 ST03 的 Gate A。请使用现有 venv，在本地工程根目录依次执行：
+
+.\venv\Scripts\python.exe st03.py approve --study-id st03_001 --as-of 2026-11-30 --reviewer YOUR_ID
+.\venv\Scripts\python.exe st03.py files
+.\venv\Scripts\python.exe st03.py check
+.\venv\Scripts\python.exe st03.py push --study-id st03_001 --as-of 2026-11-30
+
+任何一步失败就停下并告诉我原因。上传成功后告诉我同步了哪些文件，先等我确认再启动 pilot。
+
+
+approve 只在本地记录审核，files 给你看同步清单，push 才真正上传。上传范围是执行代码、步骤清单和 SQL、Brief、数据字典、Package 模板，以及 Gate A 记录。venv、.api_token、私有连接配置、日志和生产数据留在原处。
+
+上传完成后，你再对 local copilot 说：「用同一个研究编号和截止日启动服务器 pilot，等 pilot_done.json，先给我看结果。」这时才会执行 SQL，并每分钟检查脱敏日志和运行状态。
 None
  
