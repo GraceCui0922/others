@@ -349,3 +349,12 @@ native_pilot:
   mode: preflight
   study_id: st03_001
   as_of: '2026-11-30'
+远端运行 st03_native_pilot.py 返回 BLOCKED / CONFIG / ScannerError。
+
+请使用当前工作区允许的原生工具，在 UPEP 上分别检查
+config/connection.example.yaml 和 config/connection.local.yaml 的 YAML 语法。
+只回报文件名、报错行号和列号，不输出配置正文、凭据或完整异常。
+
+如果能确定是缩进、引号或多余字符的问题，只修语法，保留原配置值。
+修好后保持 native_pilot.mode 为 preflight，再远端运行 st03_native_pilot.py。
+只回报 READY_FOR_REVIEW 和 code_hash，或新的 BLOCKED 原因。
