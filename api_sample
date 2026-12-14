@@ -541,3 +541,15 @@ ST02 Research 按已批准的计划继续执行。每周的回执、错误日志
 4. 先检查当前在跑的 ST02，列出在跑任务和已完成 checkpoint。本次先交代码，不中断、重复提交或接管旧任务。若只改调度，核对现有 checkpoint 是否与新入口兼容，并说明如何从第一个未完成步骤接续。
 
 验收：用两个小任务演示，一次启动后断开 Copilot 对话，第二个任务仍会自动开始，最后生成整轮回执。最后给我一条启动命令、一条查状态命令和一条续跑命令。
+
+
+请修改当前工作区的 ST02 源码。专用存储路径由 UPEP Python 进程在运行时使用，路径值由我配置在服务器私有 connection.local.yaml 的 artifact_root 中。
+
+逐个检查 ST02 步骤现有的中间产物，包括提取结果、特征文件、候选比较和验证证据。把硬编码的读写目录接到公共 artifact_root / study_id 和 ctx.output_dir。checkpoint 继续记录相对路径，下游通过同一根目录读回。已有的 rba.tmp_* 继续作为 Hive 表使用，sync_out 继续回传脱敏状态。
+
+列出改动文件、受影响的 step_id 和实际读写规则。通过现有方式同步已审源码到 UPEP，用一个小步骤验证：UPEP 能写入专用目录，后续步骤能凭 checkpoint 读回。返回 step_id、run_id 和读写验证结果。
+
+如果工作区指令限制的是修改代码本身，请指出具体是哪条指令、来自哪个文件或会话设置，以及它限制了哪项源码改动。
+
+artifact_root_mode: external
+artifact_root: '/UPEP分配的实际挂载路径'
