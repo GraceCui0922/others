@@ -1,26 +1,87 @@
-GET/projects/detail/
-copilot
-https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/
-Get Project Detail
-Get detailed project metadata, including file inventory and active share-link relationships.
-Allowed Key: GET:/projects/detail/
-Configured Tags: copilot
-OpenAPI Tags: http
-Headers:
-api_tokenheaderstringrequired
-API token created from this page.
-Parameters:
-project_idqueryintegerrequired
-Target project ID whose metadata and file list should be returned.
-Request Body:
-None
-GET/projects/detail/webapps/detail/log
-copilotwebapp
-https://cnlvapedm0001b.pi.standardchartered.com:14000/projects/detail/webapps/detail/log
-Get Webapp Log
-Read the latest webapp log tail for Copilot-assisted troubleshooting and runtime inspection.
-Allowed Key: GET:/projects/detail/webapps/detail/log
-Configured Tags: copilot, webapp
+WITH run_day AS (
+    SELECT MAX(DATE_FORMAT(lastworkday, 'yyyyMMdd')) AS as_of_date,
+           MAX(DATE_FORMAT(DATE_SUB(lastworkday, 60), 'yyyyMMdd')) AS history_start
+    FROM rba.timetable
+    WHERE dt = DATE_FORMAT(CURRENT_DATE, 'yyyyMMdd')
+),
+cohort AS (
+    SELECT c.relationshipno
+    FROM rba.adm_de_cust_info c
+    JOIN run_day d ON c.dt = d.as_of_date
+    WHERE c.relationshipno IS NOT NULL
+    GROUP BY c.relationshipno
+    HAVING COUNT(DISTINCT c.segcode) = 1
+       AND MAX(c.segcode) IN ('61', '66')
+),
+daily AS (
+    SELECT f.relationshipno, f.dt,
+           SUM(COALESCE(f.external_inflow_amt, 0)) AS inflow_amt,
+           SUM(COALESCE(f.external_outflow_amt, 0)) AS outflow_amt
+    FROM rba.amd_de_fund_flow_dd f
+    JOIN cohort c ON f.relationshipno = c.relationshipno
+    CROSS JOIN run_day d
+    WHERE f.dt BETWEEN d.history_start AND d.as_of_date
+    GROUP BY f.relationshipno, f.dt
+),
+flow_by_direction AS (
+    SELECT relationshipno, dt, feature_id, amount
+    FROM daily
+    LATERAL VIEW STACK(
+        2,
+        'SG02', CAST(inflow_amt AS DOUBLE),
+        'SG03', CAST(outflow_amt AS DOUBLE)
+    ) v AS feature_id, amount
+),
+stats AS (
+    SELECT f.relationshipno, f.feature_id,
+           MAX(CASE WHEN f.dt = d.as_of_date THEN f.amount END) AS today_amt,
+           COUNT(CASE WHEN f.dt < d.as_of_date AND f.amount > 0 THEN 1 END)
+               AS active_days,
+           PERCENTILE_APPROX(
+               CASE WHEN f.dt < d.as_of_date AND f.amount > 0 THEN f.amount END,
+               0.5
+           ) AS med_amt
+    FROM flow_by_direction f
+    CROSS JOIN run_day d
+    GROUP BY f.relationshipno, f.feature_id
+),
+scored AS (
+    SELECT c.relationshipno, k.feature_id,
+           COALESCE(s.today_amt, 0.0) AS amount,
+           COALESCE(s.active_days, 0) AS active_days,
+           s.med_amt
+    FROM cohort c
+    CROSS JOIN (SELECT 'SG02' AS feature_id UNION ALL SELECT 'SG03') k
+    LEFT JOIN stats s
+      ON c.relationshipno = s.relationshipno AND k.feature_id = s.feature_id
+)
+SELECT s.relationshipno, d.as_of_date, 'SG' AS feature_tag,
+       s.feature_id, 'FINAL' AS element_tag,
+       CASE
+           WHEN s.amount = 0 THEN 0.0
+           WHEN s.active_days < 8 OR s.med_amt IS NULL OR s.med_amt <= 0 THEN NULL
+           ELSE s.amount / (s.amount + 3.0 * s.med_amt)
+       END AS `value`,
+       CAST(CASE
+           WHEN s.amount = 0 THEN 0
+           WHEN s.active_days < 8 OR s.med_amt IS NULL OR s.med_amt <= 0 THEN NULL
+           WHEN s.amount >= 3.0 * s.med_amt THEN 1
+           ELSE 0
+       END AS TINYINT) AS if_value,
+       CASE
+           WHEN s.amount = 0 THEN 'NO_FLOW'
+           WHEN s.active_days = 0 THEN 'NO_OBSERVED_HISTORY_ACTIVITY'
+           WHEN s.active_days < 8 THEN 'INSUFFICIENT_ACTIVE_DAYS'
+           WHEN s.med_amt IS NULL OR s.med_amt <= 0 THEN 'INVALID_MED'
+           WHEN s.amount >= 3.0 * s.med_amt THEN 'ABOVE_HISTORY_MED'
+           ELSE 'WITHIN_HISTORY_RANGE'
+       END AS reason_code,
+       CASE WHEN s.feature_id = 'SG03' THEN -s.amount ELSE s.amount END AS signed_amount,
+       s.active_days, s.med_amt,
+       CURRENT_TIMESTAMP AS update_time,
+       'med_only_v2' AS update_version
+FROM scored s
+CROSS JOIN run_day d;
 OpenAPI Tags: http
 Headers:
 api_tokenheaderstringrequired
